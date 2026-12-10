@@ -1,0 +1,1186 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Five-Bar Mekanizma Laboratuvarı — A4/A5 Tasarım</title>
+  <style>
+    :root {
+      --bg-1: #07111f;
+      --bg-2: #12233c;
+      --card: #101d30ee;
+      --card-inner: #091727;
+      --border: #29405f;
+      --ink: #e9f1fb;
+      --muted: #9db0c9;
+      --red: #ef4444;
+      --yellow: #facc15;
+      --green: #22c55e;
+      --accent: #38bdf8;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      color: var(--ink);
+      font: 14px/1.45 "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    .app {
+      max-width: 1520px;
+      margin: auto;
+      padding: 16px;
+    }
+
+    .head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .head h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .head-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr 340px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.32);
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    h3 {
+      margin: 14px 0 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      border-top: 1px solid #1e334f;
+      padding-top: 10px;
+    }
+
+    label {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      margin: 9px 0;
+      color: var(--muted);
+      font-size: 13px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      grid-column: 1 / 3;
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--card-inner);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font: inherit;
+    }
+
+    .inline-input {
+      width: 96px !important;
+      text-align: right;
+    }
+
+    output {
+      color: #fff;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .quick-row {
+      display: flex;
+      gap: 6px;
+      margin: -2px 0 8px;
+    }
+
+    .quick-btn {
+      flex: 1;
+      background: #0d223a;
+      border: 1px solid #2a476d;
+      color: var(--ink);
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .quick-btn.active,
+    .quick-btn:hover {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      background: #1d4ed8;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font: 600 13px/1.2 inherit;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover { filter: brightness(1.14); }
+    button:active { transform: translateY(1px); }
+
+    button.amber {
+      background: #b45309;
+      border: 1px solid var(--amber);
+    }
+
+    button.secondary {
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+
+    .stage-wrap {
+      position: relative;
+    }
+
+    svg {
+      width: 100%;
+      height: 640px;
+      background: #081421;
+      border: 1px solid #1d3554;
+      border-radius: 12px;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .hint-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .warn {
+      min-height: 20px;
+      margin: 8px 0 4px;
+      color: #fca5a5;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat {
+      background: var(--card-inner);
+      border: 1px solid #182c46;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat b {
+      display: block;
+      color: var(--accent);
+      font-size: 16px;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat.ok b { color: var(--green); }
+    .stat.bad b { color: var(--red); }
+    .stat.warn-stat b { color: var(--amber); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge.ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .badge.bad { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .scenarios {
+      display: grid;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .scenario {
+      background: var(--card-inner);
+      border: 1px solid #1b314d;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 4px 0 0;
+    }
+
+    @media (max-width: 1120px) {
+      .grid { grid-template-columns: 1fr; }
+      .controls { order: 2; }
+      .right { order: 3; }
+      svg { height: 500px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="head">
+      <div>
+        <h1>Five-Bar Mekanizma Laboratuvarı</h1>
+        <p class="small">İleri/ters kinematik, Jakobyen, 12-bit enkoder çözünürlüğü, tekillik ve A4/A5 kağıt kapsama analizi</p>
+      </div>
+      <div class="head-actions">
+        <button id="tracePaper" class="amber">▢ Çerçeveyi Çiz</button>
+        <button id="animate">▶ İz Animasyonu</button>
+        <button id="clear" class="secondary">İzi Temizle</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Sol Panel: Parametreler -->
+      <section class="card controls">
+        <h2>Mekanizma Parametreleri</h2>
+
+        <label>
+          Motor Arası L₀ (mm)
+          <output id="oL0">100</output>
+          <input id="L0" type="range" min="80" max="260" step="5" value="100">
+        </label>
+        <div class="quick-row">
+          <button type="button" class="quick-btn active" data-l0="100">L₀ = 100 mm</button>
+          <button type="button" class="quick-btn" data-l0="120">L₀ = 120 mm</button>
+        </div>
+
+        <label>
+          Birinci Kol / Krank L₁ (mm)
+          <output id="oL1">180</output>
+          <input id="L1" type="range" min="40" max="260" step="5" value="180">
+        </label>
+
+        <label>
+          Son Kol / Biyel L₂ (mm)
+          <output id="oL2">240</output>
+          <input id="L2" type="range" min="60" max="320" step="5" value="240">
+        </label>
+
+        <label>
+          Sol Motor Açısı θ₁ (°)
+          <output id="ot1">135.0</output>
+          <input id="t1" type="range" min="0" max="245" step="0.5" value="135">
+        </label>
+
+        <label>
+          Sağ Motor Açısı θ₂ (°)
+          <output id="ot2">135.0</output>
+          <input id="t2" type="range" min="0" max="245" step="0.5" value="135">
+        </label>
+
+        <h3>Kağıt Çerçevesi Ayarları</h3>
+        <label style="grid-template-columns: 1fr;">
+          Kağıt Tipi
+          <select id="paperType">
+            <option value="a4_land" selected>Yatay A4 (297×210 mm)</option>
+            <option value="a4_port">Dikey A4 (210×297 mm)</option>
+            <option value="a5_land">Yatay A5 (210×148 mm)</option>
+            <option value="a5_port">Dikey A5 (148×210 mm)</option>
+            <option value="none">Kapalı</option>
+          </select>
+        </label>
+
+        <label>
+          Kağıt Ofseti Y₀ (mm)
+          <output id="oY0">120</output>
+          <input id="Y0" type="range" min="40" max="220" step="5" value="120">
+        </label>
+
+        <h3>Ters Kinematik Hedefi</h3>
+        <label>
+          Hedef x (mm)
+          <input id="tx" class="inline-input" type="number" step="1" value="50">
+        </label>
+        <label>
+          Hedef y (mm)
+          <input id="ty" class="inline-input" type="number" step="1" value="225">
+        </label>
+
+        <div class="buttons">
+          <button id="solve">Hedefe Git</button>
+          <button id="scan">Workspace Tara</button>
+          <button id="save" class="secondary">Senaryo Kaydet</button>
+          <button id="centerPaper" class="secondary">Kağıt Merkezine Git</button>
+          <button id="csv" class="secondary">CSV İndir</button>
+          <button id="json" class="secondary">JSON İndir</button>
+        </div>
+      </section>
+
+      <!-- Orta Panel: Etkileşimli SVG Sahnesi -->
+      <section class="card stage-wrap">
+        <svg id="scene" viewBox="0 0 820 640" aria-label="Five-bar mekanizma ve A4/A5 çalışma alanı">
+          <g id="gridLayer"></g>
+          <g id="workspace"></g>
+          <g id="paperLayer"></g>
+          <polyline id="trace" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+          <line id="ground" stroke="#ef4444" stroke-width="10" stroke-linecap="round"/>
+          <line id="c1" stroke="#facc15" stroke-width="8" stroke-linecap="round"/>
+          <line id="c2" stroke="#facc15" stroke-width="8" stroke-linecap="round"/>
+          <line id="l1" stroke="#22c55e" stroke-width="7" stroke-linecap="round"/>
+          <line id="l2" stroke="#22c55e" stroke-width="7" stroke-linecap="round"/>
+          <g id="joints"></g>
+        </svg>
+
+        <p class="warn" id="warning"></p>
+
+        <div class="legend">
+          <span><i class="dot" style="background:#ef4444"></i> Ground (L₀) / Tekillik</span>
+          <span><i class="dot" style="background:#facc15"></i> Krank (L₁)</span>
+          <span><i class="dot" style="background:#22c55e"></i> Biyel (L₂)</span>
+          <span><i class="dot" style="background:#38bdf8"></i> Workspace &amp; İz</span>
+          <span><i class="dot" style="background:#f59e0b"></i> Kağıt Çerçevesi</span>
+        </div>
+
+        <div class="hint-bar">
+          <span>İpucu: Sahneye tıklayıp sürükleyerek kalem ucunu ters kinematik ile doğrudan hareket ettirebilirsiniz.</span>
+          <span id="coordHover">İmleç: —</span>
+        </div>
+      </section>
+
+      <!-- Sağ Panel: Canlı Sonuçlar ve Kapsama Analizi -->
+      <aside class="card right">
+        <h2>Canlı Kinematik Sonuçlar</h2>
+        <div class="stats">
+          <div class="stat">Kalem Eₓ (mm)<b id="ex">—</b></div>
+          <div class="stat">Kalem Eᵧ (mm)<b id="ey">—</b></div>
+          <div class="stat">det(J) (mm²/rad)<b id="det">—</b></div>
+          <div class="stat">12-bit Çözünürlük<b id="res">—</b></div>
+          <div class="stat">Biyel Açısı γ (°)<b id="gamma">—</b></div>
+          <div class="stat">Dirsekler (Sol/Sağ)<b id="elbows">—</b></div>
+        </div>
+
+        <h3>Kağıt Çerçevesi Kapsama Analizi</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="small" style="margin:0;">21×21 Izgara Doğrulaması</span>
+          <span id="covBadge" class="badge ok">—</span>
+        </div>
+        <div class="stats">
+          <div class="stat" id="covStat">Kapsama<b id="covPct">—</b></div>
+          <div class="stat">R_max &amp; Emniyet<b id="covRmax">—</b></div>
+          <div class="stat">Min |det(J)|<b id="covMinDet">—</b></div>
+          <div class="stat">En Kötü 12-bit<b id="covWorstRes">—</b></div>
+          <div class="stat">Biyel γ Aralığı<b id="covGamma">—</b></div>
+          <div class="stat">Dirsek Aralığı<b id="covElbow">—</b></div>
+        </div>
+
+        <h3>Kayıtlı Senaryolar</h3>
+        <div id="scenarios" class="scenarios">
+          <p class="small">Karşılaştırma için "Senaryo Kaydet" butonunu kullanın.</p>
+        </div>
+
+        <p class="small" style="margin-top:10px;">
+          Workspace taraması θ₁, θ₂ ∈ [0°, 240°] aralığında 3° adımla yapılır. Kırmızı noktalar |det(J)| &lt; 100 mm²/rad tekillik bölgesini gösterir.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    'use strict';
+
+    const $ = id => document.getElementById(id);
+    const D = Math.PI / 180;
+    const RAD2DEG = 180 / Math.PI;
+    const ENC_STEP_RAD = (2 * Math.PI) / 4096; // 12-bit manyetik enkoder
+
+    const PAPERS = {
+      a4_land: { name: 'Yatay A4', w: 297, h: 210, defaultY0: 120 },
+      a4_port: { name: 'Dikey A4', w: 210, h: 297, defaultY0: 80 },
+      a5_land: { name: 'Yatay A5', w: 210, h: 148, defaultY0: 180 },
+      a5_port: { name: 'Dikey A5', w: 148, h: 210, defaultY0: 140 },
+      none: null
+    };
+
+    let workspaceData = [];
+    let tracePoints = [];
+    let scenarios = [];
+    let animTimer = null;
+    let paperAnimTimer = null;
+    let isDragging = false;
+
+    // ---------------------------------------------------------
+    // 1. Kinematik, Jakobyen ve Açı Hesapları (Korunan Formüller)
+    // ---------------------------------------------------------
+
+    function forwardKinematics(L0, L1, L2, aDeg, bDeg, branch = 1) {
+      const a = aDeg * D;
+      const b = bDeg * D;
+      const A = { x: 0, y: 0 };
+      const B = { x: L0, y: 0 };
+      const P1 = { x: L1 * Math.cos(a), y: L1 * Math.sin(a) };
+      const P2 = { x: L0 - L1 * Math.cos(b), y: L1 * Math.sin(b) };
+      const dx = P2.x - P1.x;
+      const dy = P2.y - P1.y;
+      const d = Math.hypot(dx, dy);
+
+      if (d > 2 * L2 || d < 1e-9) {
+        return { valid: false, A, B, P1, P2 };
+      }
+      const h2 = L2 * L2 - (d * d) / 4;
+      if (h2 < 0) {
+        return { valid: false, A, B, P1, P2 };
+      }
+
+      const h = Math.sqrt(Math.max(0, h2));
+      const mx = (P1.x + P2.x) / 2;
+      const my = (P1.y + P2.y) / 2;
+      const E = {
+        x: mx + branch * (-dy / d) * h,
+        y: my + branch * (dx / d) * h
+      };
+      return { valid: true, A, B, P1, P2, E };
+    }
+
+    function inverseKinematics(L0, L1, L2, x, y, elbow = -1) {
+      function solve(mirror) {
+        const X = mirror ? (L0 - x) : x;
+        const r = Math.hypot(X, y);
+        const c = (L1 * L1 + r * r - L2 * L2) / (2 * L1 * r);
+        if (r < 1e-9 || Math.abs(c) > 1) {
+          throw new Error('Hedef çalışma uzayının dışında');
+        }
+        const clamped = Math.max(-1, Math.min(1, c));
+        return Math.atan2(y, X) - elbow * Math.acos(clamped);
+      }
+
+      let aDeg = solve(false) * RAD2DEG;
+      let bDeg = solve(true) * RAD2DEG;
+      // Açıları [0, 360) aralığına normalize et (alt köşelerde ~220° beklenir)
+      if (aDeg < 0) aDeg += 360;
+      if (bDeg < 0) bDeg += 360;
+      return [aDeg, bDeg];
+    }
+
+    function computeJacobian(L0, L1, L2, aDeg, bDeg) {
+      const q = forwardKinematics(L0, L1, L2, aDeg, bDeg, 1);
+      if (!q.valid) return null;
+
+      const a = aDeg * D;
+      const b = bDeg * D;
+      const r1 = [q.E.x - q.P1.x, q.E.y - q.P1.y];
+      const r2 = [q.E.x - q.P2.x, q.E.y - q.P2.y];
+      const K = [
+        [-L1 * Math.sin(a), L1 * Math.cos(a)],
+        [L1 * Math.sin(b), L1 * Math.cos(b)]
+      ];
+      const A = [r1, r2];
+      const detA = A[0][0] * A[1][1] - A[0][1] * A[1][0];
+      if (Math.abs(detA) < 1e-10) {
+        return [[Infinity, Infinity], [Infinity, Infinity]];
+      }
+      const inv = [
+        [A[1][1] / detA, -A[0][1] / detA],
+        [-A[1][0] / detA, A[0][0] / detA]
+      ];
+      const b1 = r1[0] * K[0][0] + r1[1] * K[0][1];
+      const b2 = r2[0] * K[1][0] + r2[1] * K[1][1];
+
+      return [
+        [inv[0][0] * b1, inv[0][1] * b2],
+        [inv[1][0] * b1, inv[1][1] * b2]
+      ];
+    }
+
+    // 2x2 Jakobyen matrisinin en büyük tekil değeri (sigma_max) -> 12-bit çözünürlük
+    function maxSingularValue2x2(J) {
+      if (!J) return NaN;
+      const a = J[0][0], b = J[0][1], c = J[1][0], d = J[1][1];
+      if (![a, b, c, d].every(Number.isFinite)) return Infinity;
+      const m00 = a * a + c * c;
+      const m11 = b * b + d * d;
+      const m01 = a * b + c * d;
+      const tr = m00 + m11;
+      const det = m00 * m11 - m01 * m01;
+      const disc = Math.sqrt(Math.max(0, tr * tr - 4 * det));
+      return Math.sqrt(Math.max(0, (tr + disc) / 2));
+    }
+
+    function angleBetween(u, v) {
+      const nu = Math.hypot(u[0], u[1]);
+      const nv = Math.hypot(v[0], v[1]);
+      if (nu < 1e-9 || nv < 1e-9) return NaN;
+      const cosT = Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / (nu * nv)));
+      return Math.acos(cosT) * RAD2DEG;
+    }
+
+    function computeLinkAngles(q) {
+      // Biyel açısı gamma: P1 - E - P2 arası
+      const gamma = angleBetween(
+        [q.P1.x - q.E.x, q.P1.y - q.E.y],
+        [q.P2.x - q.E.x, q.P2.y - q.E.y]
+      );
+      // Sol dirsek açısı: A - P1 - E arası
+      const elbowL = angleBetween(
+        [q.A.x - q.P1.x, q.A.y - q.P1.y],
+        [q.E.x - q.P1.x, q.E.y - q.P1.y]
+      );
+      // Sağ dirsek açısı: B - P2 - E arası
+      const elbowR = angleBetween(
+        [q.B.x - q.P2.x, q.B.y - q.P2.y],
+        [q.E.x - q.P2.x, q.E.y - q.P2.y]
+      );
+      return { gamma, elbowL, elbowR };
+    }
+
+    // ---------------------------------------------------------
+    // 2. Koordinat Dönüşümü ve SVG Ölçekleme
+    // ---------------------------------------------------------
+
+    function getParams() {
+      return {
+        L0: +$('L0').value,
+        L1: +$('L1').value,
+        L2: +$('L2').value,
+        t1: +$('t1').value,
+        t2: +$('t2').value,
+        Y0: +$('Y0').value,
+        paperKey: $('paperType').value
+      };
+    }
+
+    function getViewport(L0, L1, L2, paperKey, Y0) {
+      const reach = L1 + L2;
+      const paper = PAPERS[paperKey];
+      const maxY = Math.max(reach + 35, paper ? Y0 + paper.h + 45 : 0);
+      const minY = -Math.min(L1 * 0.72, 155);
+      const halfX = Math.max(L0 / 2 + reach * 0.78, paper ? paper.w / 2 + 55 : 0, 260);
+
+      const svgW = 820;
+      const svgH = 640;
+      const padX = 36;
+      const padY = 28;
+      const s = Math.min((svgW - 2 * padX) / (2 * halfX), (svgH - 2 * padY) / (maxY - minY));
+      const ox = svgW / 2 - (L0 / 2) * s;
+      const oy = padY + maxY * s;
+
+      return {
+        s, ox, oy, svgW, svgH,
+        toSvg: p => [ox + p.x * s, oy - p.y * s],
+        toWorld: (sx, sy) => ({ x: (sx - ox) / s, y: (oy - sy) / s })
+      };
+    }
+
+    function drawGrid(vp, L0) {
+      const g = $('gridLayer');
+      const step = 50;
+      const minW = vp.toWorld(0, vp.svgH);
+      const maxW = vp.toWorld(vp.svgW, 0);
+      const xStart = Math.floor(minW.x / step) * step;
+      const xEnd = Math.ceil(maxW.x / step) * step;
+      const yStart = Math.floor(minW.y / step) * step;
+      const yEnd = Math.ceil(maxW.y / step) * step;
+
+      let html = '';
+      for (let x = xStart; x <= xEnd; x += step) {
+        const [sx] = vp.toSvg({ x, y: 0 });
+        const isCenter = Math.abs(x - L0 / 2) < 1e-6;
+        html += `<line x1="${sx}" y1="0" x2="${sx}" y2="${vp.svgH}" stroke="${isCenter ? '#29486d' : '#12263f'}" stroke-width="${isCenter ? 1.4 : 1}"/>`;
+      }
+      for (let y = yStart; y <= yEnd; y += step) {
+        const [, sy] = vp.toSvg({ x: 0, y });
+        const isAxis = y === 0;
+        html += `<line x1="0" y1="${sy}" x2="${vp.svgW}" y2="${sy}" stroke="${isAxis ? '#32547d' : '#12263f'}" stroke-width="${isAxis ? 1.5 : 1}"/>`;
+        if (y >= 0 && y % 100 === 0) {
+          html += `<text x="10" y="${sy - 4}" fill="#6482a6" font-size="11">${y} mm</text>`;
+        }
+      }
+      g.innerHTML = html;
+    }
+
+    // ---------------------------------------------------------
+    // 3. Kağıt Çerçevesi ve 21x21 Kapsama Analizi
+    // ---------------------------------------------------------
+
+    function evaluateAndDrawPaper(vp) {
+      const { L0, L1, L2, Y0, paperKey } = getParams();
+      const paper = PAPERS[paperKey];
+      const layer = $('paperLayer');
+
+      if (!paper) {
+        layer.innerHTML = '';
+        $('covBadge').textContent = 'Kapalı';
+        $('covBadge').className = 'badge';
+        ['covPct', 'covRmax', 'covMinDet', 'covWorstRes', 'covGamma', 'covElbow'].forEach(id => $(id).textContent = '—');
+        $('covStat').className = 'stat';
+        return;
+      }
+
+      const xMin = L0 / 2 - paper.w / 2;
+      const xMax = L0 / 2 + paper.w / 2;
+      const yMin = Y0;
+      const yMax = Y0 + paper.h;
+
+      // 21x21 ızgara testi
+      const N = 21;
+      let validCount = 0;
+      let totalCount = N * N;
+      let minDet = Infinity;
+      let worstRes = 0;
+      let minGamma = Infinity, maxGamma = -Infinity;
+      let minElbow = Infinity, maxElbow = -Infinity;
+      const failedPts = [];
+
+      for (let iy = 0; iy < N; iy++) {
+        const y = yMin + (paper.h * iy) / (N - 1);
+        for (let ix = 0; ix < N; ix++) {
+          const x = xMin + (paper.w * ix) / (N - 1);
+          try {
+            const [aDeg, bDeg] = inverseKinematics(L0, L1, L2, x, y, -1);
+            const q = forwardKinematics(L0, L1, L2, aDeg, bDeg, 1);
+            if (!q.valid || Math.hypot(q.E.x - x, q.E.y - y) > 0.5) {
+              failedPts.push({ x, y });
+              continue;
+            }
+            const J = computeJacobian(L0, L1, L2, aDeg, bDeg);
+            const det = J ? Math.abs(J[0][0] * J[1][1] - J[0][1] * J[1][0]) : 0;
+            const sigmaMax = maxSingularValue2x2(J);
+            const res = sigmaMax * ENC_STEP_RAD;
+            const ang = computeLinkAngles(q);
+
+            if (!Number.isFinite(det) || det < 100) {
+              failedPts.push({ x, y });
+              continue;
+            }
+
+            validCount++;
+            if (det < minDet) minDet = det;
+            if (res > worstRes) worstRes = res;
+            if (ang.gamma < minGamma) minGamma = ang.gamma;
+            if (ang.gamma > maxGamma) maxGamma = ang.gamma;
+            const eMin = Math.min(ang.elbowL, ang.elbowR);
+            const eMax = Math.max(ang.elbowL, ang.elbowR);
+            if (eMin < minElbow) minElbow = eMin;
+            if (eMax > maxElbow) maxElbow = eMax;
+          } catch {
+            failedPts.push({ x, y });
+          }
+        }
+      }
+
+      // En uzak köşe R_max (Sol motor (0,0)'dan sağ üst köşe (xMax, yMax)'e)
+      const rMax = Math.hypot(xMax - 0, yMax - 0);
+      const reach = L1 + L2;
+      const marginPct = ((reach / rMax) - 1) * 100;
+      const covPct = (validCount / totalCount) * 100;
+      const outCount = totalCount - validCount;
+
+      // Kart güncelleme
+      $('covPct').textContent = outCount === 0 ? '%100' : `%${covPct.toFixed(1)} (${outCount} dış)`;
+      $('covStat').className = outCount === 0 ? 'stat ok' : 'stat bad';
+      $('covBadge').textContent = outCount === 0 ? 'Tam Kapsama' : `${outCount} Nokta Dışarıda`;
+      $('covBadge').className = outCount === 0 ? 'badge ok' : 'badge bad';
+      $('covRmax').textContent = `${rMax.toFixed(1)} mm (%${marginPct.toFixed(1)})`;
+      $('covMinDet').textContent = Number.isFinite(minDet) ? Math.round(minDet).toLocaleString('tr-TR') : '—';
+      $('covWorstRes').textContent = worstRes > 0 ? `${worstRes.toFixed(3)} mm` : '—';
+      $('covGamma').textContent = Number.isFinite(minGamma) ? `${minGamma.toFixed(1)}°–${maxGamma.toFixed(1)}°` : '—';
+      $('covElbow').textContent = Number.isFinite(minElbow) ? `${minElbow.toFixed(1)}°–${maxElbow.toFixed(1)}°` : '—';
+
+      // SVG çizimi
+      const pTL = vp.toSvg({ x: xMin, y: yMax });
+      const pBR = vp.toSvg({ x: xMax, y: yMin });
+      const rectW = pBR[0] - pTL[0];
+      const rectH = pBR[1] - pTL[1];
+
+      const corners = [
+        { label: 'K1', x: xMin, y: yMin, dx: -18, dy: 14 },
+        { label: 'K2', x: xMax, y: yMin, dx: 6, dy: 14 },
+        { label: 'K3', x: xMax, y: yMax, dx: 6, dy: -6 },
+        { label: 'K4', x: xMin, y: yMax, dx: -18, dy: -6 }
+      ];
+
+      let html = `
+        <rect x="${pTL[0]}" y="${pTL[1]}" width="${rectW}" height="${rectH}"
+              fill="rgba(245, 158, 11, 0.08)" stroke="#f59e0b" stroke-width="2.2"
+              stroke-dasharray="8 5" rx="2"/>
+        <text x="${(pTL[0] + pBR[0]) / 2}" y="${pTL[1] - 8}" text-anchor="middle"
+              fill="#fbbf24" font-size="12" font-weight="700">
+          ${paper.name}: ${paper.w}×${paper.h} mm | Y₀ = ${Y0} mm
+        </text>
+      `;
+
+      // Erişilemeyen ızgara noktalarını kırmızı işaretle
+      for (const fp of failedPts) {
+        const sp = vp.toSvg(fp);
+        html += `<circle cx="${sp[0]}" cy="${sp[1]}" r="2.6" fill="#ef4444" opacity="0.85"/>`;
+      }
+
+      // 4 köşe noktası (K1-K4)
+      for (const c of corners) {
+        const sc = vp.toSvg(c);
+        let ok = true;
+        try {
+          const [aDeg, bDeg] = inverseKinematics(L0, L1, L2, c.x, c.y, -1);
+          const q = forwardKinematics(L0, L1, L2, aDeg, bDeg, 1);
+          if (!q.valid || Math.hypot(q.E.x - c.x, q.E.y - c.y) > 0.5) ok = false;
+        } catch {
+          ok = false;
+        }
+        html += `
+          <circle cx="${sc[0]}" cy="${sc[1]}" r="4.2" fill="${ok ? '#f59e0b' : '#ef4444'}" stroke="#07111f" stroke-width="1.2"/>
+          <text x="${sc[0] + c.dx}" y="${sc[1] + c.dy}" fill="${ok ? '#fcd34d' : '#f87171'}" font-size="11" font-weight="700">${c.label}</text>
+        `;
+      }
+
+      layer.innerHTML = html;
+    }
+
+    // ---------------------------------------------------------
+    // 4. Sahne ve Workspace Güncelleme
+    // ---------------------------------------------------------
+
+    function setLine(id, p, q, valid) {
+      const el = $(id);
+      el.setAttribute('x1', p[0]);
+      el.setAttribute('y1', p[1]);
+      el.setAttribute('x2', q[0]);
+      el.setAttribute('y2', q[1]);
+      el.style.opacity = valid ? 1 : 0.25;
+    }
+
+    function renderWorkspaceDots(vp) {
+      const g = $('workspace');
+      if (!workspaceData.length) {
+        g.innerHTML = '';
+        return;
+      }
+      g.innerHTML = workspaceData.map(d => {
+        const p = vp.toSvg(d);
+        return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1.7" fill="${d.singular ? '#ef4444' : '#38bdf8'}" opacity="${d.singular ? '0.65' : '0.32'}"/>`;
+      }).join('');
+    }
+
+    function update(addTrace = false, redrawPaper = true) {
+      const { L0, L1, L2, t1, t2, Y0, paperKey } = getParams();
+
+      $('oL0').textContent = L0;
+      $('oL1').textContent = L1;
+      $('oL2').textContent = L2;
+      $('ot1').textContent = t1.toFixed(1);
+      $('ot2').textContent = t2.toFixed(1);
+      $('oY0').textContent = Y0;
+
+      // Hızlı L0 butonlarını senkronize et
+      document.querySelectorAll('.quick-btn').forEach(btn => {
+        btn.classList.toggle('active', +btn.dataset.l0 === L0);
+      });
+
+      const vp = getViewport(L0, L1, L2, paperKey, Y0);
+      drawGrid(vp, L0);
+      if (redrawPaper) {
+        renderWorkspaceDots(vp);
+        evaluateAndDrawPaper(vp);
+      }
+
+      const q = forwardKinematics(L0, L1, L2, t1, t2, 1);
+      const A = vp.toSvg(q.A);
+      const B = vp.toSvg(q.B);
+      const P1 = vp.toSvg(q.P1);
+      const P2 = vp.toSvg(q.P2);
+      const E = q.valid ? vp.toSvg(q.E) : [(P1[0] + P2[0]) / 2, (P1[1] + P2[1]) / 2];
+
+      setLine('ground', A, B, true);
+      setLine('c1', A, P1, true);
+      setLine('c2', B, P2, true);
+      setLine('l1', P1, E, q.valid);
+      setLine('l2', P2, E, q.valid);
+
+      $('joints').innerHTML = [A, B, P1, P2, E].map((p, i) => {
+        const isTip = i === 4;
+        const isMotor = i === 0 || i === 1;
+        const fill = isTip ? '#22c55e' : (isMotor ? '#ef4444' : '#ffffff');
+        const r = isTip ? 7.5 : (isMotor ? 6.5 : 5.5);
+        return `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${fill}" stroke="#07111f" stroke-width="2"/>`;
+      }).join('');
+
+      if (q.valid) {
+        const J = computeJacobian(L0, L1, L2, t1, t2);
+        const det = J ? J[0][0] * J[1][1] - J[0][1] * J[1][0] : NaN;
+        const sigmaMax = maxSingularValue2x2(J);
+        const res = sigmaMax * ENC_STEP_RAD;
+        const ang = computeLinkAngles(q);
+
+        $('ex').textContent = q.E.x.toFixed(2);
+        $('ey').textContent = q.E.y.toFixed(2);
+        $('det').textContent = Number.isFinite(det) ? det.toFixed(1) : '∞';
+        $('res').textContent = Number.isFinite(res) ? `${res.toFixed(3)} mm` : '∞';
+        $('gamma').textContent = `${ang.gamma.toFixed(1)}°`;
+        $('elbows').textContent = `${ang.elbowL.toFixed(0)}° / ${ang.elbowR.toFixed(0)}°`;
+
+        if (!Number.isFinite(det) || Math.abs(det) < 100) {
+          $('warning').textContent = 'Uyarı: Tekillik bölgesine çok yakın (|det(J)| < 100 mm²/rad).';
+        } else {
+          $('warning').textContent = '';
+        }
+
+        if (addTrace) {
+          tracePoints.push({ x: q.E.x, y: q.E.y });
+          if (tracePoints.length > 900) tracePoints.shift();
+        }
+      } else {
+        ['ex', 'ey', 'det', 'res', 'gamma', 'elbows'].forEach(id => $(id).textContent = '—');
+        $('warning').textContent = 'Çubuk daireleri kesişmiyor: erişilemez konfigürasyon.';
+      }
+
+      $('trace').setAttribute(
+        'points',
+        tracePoints.map(pt => vp.toSvg(pt).join(',')).join(' ')
+      );
+    }
+
+    function scanWorkspace() {
+      const { L0, L1, L2 } = getParams();
+      workspaceData = [];
+      for (let a = 0; a <= 240; a += 3) {
+        for (let b = 0; b <= 240; b += 3) {
+          const q = forwardKinematics(L0, L1, L2, a, b, 1);
+          if (!q.valid) continue;
+          const J = computeJacobian(L0, L1, L2, a, b);
+          const det = J ? J[0][0] * J[1][1] - J[0][1] * J[1][0] : NaN;
+          workspaceData.push({
+            theta1: a,
+            theta2: b,
+            x: q.E.x,
+            y: q.E.y,
+            detJ: det,
+            singular: !Number.isFinite(det) || Math.abs(det) < 100
+          });
+        }
+      }
+      update(false, true);
+    }
+
+    function moveToPoint(x, y, addTrace = false) {
+      const { L0, L1, L2 } = getParams();
+      try {
+        const [aDeg, bDeg] = inverseKinematics(L0, L1, L2, x, y, -1);
+        if (aDeg < 0 || aDeg > 245 || bDeg < 0 || bDeg > 245) {
+          $('warning').textContent = `Açı sınırı aşıldı (θ₁=${aDeg.toFixed(1)}°, θ₂=${bDeg.toFixed(1)}°).`;
+          return false;
+        }
+        $('t1').value = aDeg.toFixed(1);
+        $('t2').value = bDeg.toFixed(1);
+        $('tx').value = x.toFixed(1);
+        $('ty').value = y.toFixed(1);
+        update(addTrace, false);
+        return true;
+      } catch (err) {
+        $('warning').textContent = err.message;
+        return false;
+      }
+    }
+
+    function stopAllAnimations() {
+      if (animTimer) {
+        clearInterval(animTimer);
+        animTimer = null;
+        $('animate').textContent = '▶ İz Animasyonu';
+      }
+      if (paperAnimTimer) {
+        clearInterval(paperAnimTimer);
+        paperAnimTimer = null;
+        $('tracePaper').textContent = '▢ Çerçeveyi Çiz';
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 5. Etkileşim (Sürükleme, Butonlar, İndirme)
+    // ---------------------------------------------------------
+
+    function pointerToWorld(evt) {
+      const svg = $('scene');
+      const rect = svg.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      const sx = ((clientX - rect.left) / rect.width) * 820;
+      const sy = ((clientY - rect.top) / rect.height) * 640;
+      const { L0, L1, L2, Y0, paperKey } = getParams();
+      const vp = getViewport(L0, L1, L2, paperKey, Y0);
+      return vp.toWorld(sx, sy);
+    }
+
+    const svgEl = $('scene');
+    svgEl.addEventListener('pointerdown', e => {
+      stopAllAnimations();
+      isDragging = true;
+      svgEl.setPointerCapture(e.pointerId);
+      const pt = pointerToWorld(e);
+      moveToPoint(pt.x, pt.y, true);
+    });
+
+    svgEl.addEventListener('pointermove', e => {
+      const pt = pointerToWorld(e);
+      $('coordHover').textContent = `İmleç: X=${pt.x.toFixed(1)} mm, Y=${pt.y.toFixed(1)} mm`;
+      if (isDragging) {
+        moveToPoint(pt.x, pt.y, true);
+      }
+    });
+
+    svgEl.addEventListener('pointerup', () => { isDragging = false; });
+    svgEl.addEventListener('pointercancel', () => { isDragging = false; });
+
+    // Parametre değişiklikleri
+    ['L0', 'L1', 'L2'].forEach(id => {
+      $(id).addEventListener('input', () => {
+        workspaceData = [];
+        update(false, true);
+      });
+    });
+
+    ['t1', 't2'].forEach(id => {
+      $(id).addEventListener('input', () => update(false, false));
+    });
+
+    $('Y0').addEventListener('input', () => update(false, true));
+
+    $('paperType').addEventListener('change', () => {
+      const p = PAPERS[$('paperType').value];
+      if (p) {
+        $('Y0').value = p.defaultY0;
+      }
+      update(false, true);
+    });
+
+    document.querySelectorAll('.quick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $('L0').value = btn.dataset.l0;
+        scanWorkspace();
+      });
+    });
+
+    $('solve').addEventListener('click', () => {
+      stopAllAnimations();
+      moveToPoint(+$('tx').value, +$('ty').value, true);
+    });
+
+    $('centerPaper').addEventListener('click', () => {
+      stopAllAnimations();
+      const { L0, Y0, paperKey } = getParams();
+      const p = PAPERS[paperKey];
+      const cx = L0 / 2;
+      const cy = p ? Y0 + p.h / 2 : 225;
+      moveToPoint(cx, cy, false);
+    });
+
+    $('scan').addEventListener('click', scanWorkspace);
+
+    $('clear').addEventListener('click', () => {
+      tracePoints = [];
+      $('trace').setAttribute('points', '');
+    });
+
+    $('save').addEventListener('click', () => {
+      const { L0, L1, L2, Y0, paperKey } = getParams();
+      const p = PAPERS[paperKey];
+      scenarios.push({
+        L0, L1, L2, Y0,
+        paper: p ? p.name : 'Kapalı',
+        cov: $('covPct').textContent,
+        res: $('covWorstRes').textContent
+      });
+      $('scenarios').innerHTML = scenarios.map((s, i) => `
+        <div class="scenario">
+          <b>Senaryo ${i + 1} — ${s.paper}</b><br>
+          L₀=${s.L0}, L₁=${s.L1}, L₂=${s.L2} mm (L₂/L₁=${(s.L2 / s.L1).toFixed(2)})<br>
+          Y₀=${s.Y0} mm · Kapsama: ${s.cov} · En Kötü: ${s.res}
+        </div>
+      `).join('');
+    });
+
+    $('animate').addEventListener('click', () => {
+      if (animTimer) {
+        stopAllAnimations();
+        return;
+      }
+      stopAllAnimations();
+      $('animate').textContent = '■ Durdur';
+      animTimer = setInterval(() => {
+        const next = (+$('t1').value + 1.5) % 245;
+        $('t1').value = next.toFixed(1);
+        update(true, false);
+      }, 30);
+    });
+
+    // Seçili A4/A5 çerçevesinin 4 kenarı boyunca canlı çizim animasyonu
+    $('tracePaper').addEventListener('click', () => {
+      if (paperAnimTimer) {
+        stopAllAnimations();
+        return;
+      }
+      const { L0, Y0, paperKey } = getParams();
+      const p = PAPERS[paperKey];
+      if (!p) {
+        $('warning').textContent = 'Çerçeve çizmek için önce bir A4 veya A5 kağıt tipi seçin.';
+        return;
+      }
+
+      stopAllAnimations();
+      tracePoints = [];
+      $('trace').setAttribute('points', '');
+
+      const xMin = L0 / 2 - p.w / 2;
+      const xMax = L0 / 2 + p.w / 2;
+      const yMin = Y0;
+      const yMax = Y0 + p.h;
+      const corners = [
+        { x: xMin, y: yMin },
+        { x: xMax, y: yMin },
+        { x: xMax, y: yMax },
+        { x: xMin, y: yMax },
+        { x: xMin, y: yMin }
+      ];
+
+      const path = [];
+      const stepsPerEdge = 45;
+      for (let e = 0; e < 4; e++) {
+        const a = corners[e], b = corners[e + 1];
+        for (let k = 0; k < stepsPerEdge; k++) {
+          const t = k / stepsPerEdge;
+          path.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+        }
+      }
+      path.push(corners[0]);
+
+      let idx = 0;
+      $('tracePaper').textContent = '■ Çizimi Durdur';
+      paperAnimTimer = setInterval(() => {
+        if (idx >= path.length) {
+          stopAllAnimations();
+          return;
+        }
+        const pt = path[idx++];
+        moveToPoint(pt.x, pt.y, true);
+      }, 22);
+    });
+
+    function download(type) {
+      if (!workspaceData.length) scanWorkspace();
+      const { L0, L1, L2, Y0, paperKey } = getParams();
+      let body, mime, name;
+      if (type === 'csv') {
+        body = 'theta1_deg,theta2_deg,x_mm,y_mm,detJ_mm2,singular\n' +
+          workspaceData.map(d => [d.theta1, d.theta2, d.x.toFixed(3), d.y.toFixed(3), Number.isFinite(d.detJ) ? d.detJ.toFixed(2) : 'Inf', d.singular].join(',')).join('\n');
+        mime = 'text/csv';
+        name = `five_bar_L0_${L0}_L1_${L1}_L2_${L2}.csv`;
+      } else {
+        body = JSON.stringify({
+          metadata: { generated: new Date().toISOString(), units: 'mm, deg' },
+          parameters: { L0, L1, L2, Y0, paperKey },
+          points: workspaceData
+        }, null, 2);
+        mime = 'application/json';
+        name = `five_bar_L0_${L0}_L1_${L1}_L2_${L2}.json`;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([body], { type: mime }));
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    $('csv').addEventListener('click', () => download('csv'));
+    $('json').addEventListener('click', () => download('json'));
+
+    // ---------------------------------------------------------
+    // 6. Başlangıç: A4 Merkezine Konumlan ve İlk Taramayı Yap
+    // ---------------------------------------------------------
+    window.addEventListener('load', () => {
+      moveToPoint(50, 225, false); // Yatay A4 (Y0=120, H=210) merkezi: x=50, y=225
+      scanWorkspace();
+    });
+  </script>
+</body>
+</html>
